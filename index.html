@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Minimal Blog</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        /* Reset and Base Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            line-height: 1.8;
+            color: #2c3e50;
+            background-color: #fafafa;
+        }
+        h1, h2, h3 {
+            font-family: 'Playfair Display', serif;
+            color: #2c3e50;
+        }
+        a {
+            text-decoration: none;
+            color: #a8b5a2;
+            transition: color 0.3s ease;
+        }
+        a:hover {
+            color: #7f8c8d;
+        }
+        img {
+            max-width: 100%;
+            height: auto;
+        }
+
+        /* Header and Navigation */
+        header {
+            background: white;
+            color: #2c3e50;
+            padding: 1rem 0;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            border-bottom: 1px solid #eee;
+        }
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 500;
+            font-family: 'Playfair Display', serif;
+        }
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+        .nav-links a {
+            font-size: 0.95rem;
+            font-weight: 400;
+            padding: 0.5rem 0;
+            border-radius: 0;
+            transition: color 0.3s ease;
+        }
+        .nav-links a:hover {
+            color: #7f8c8d;
+        }
+        .hamburger {
+            display: none;
+            flex-direction: column;
+            cursor: pointer;
+        }
+        .hamburger span {
+            width: 20px;
+            height: 2px;
+            background: #2c3e50;
+            margin: 2px 0;
+            transition: 0.3s;
+        }
+
+        /* Hero Section */
+        .hero {
+            background: #fafafa url('https://source.unsplash.com/random/1600x900/?nature,abstract') center/cover;
+            background-blend-mode: overlay;
+            height: 60vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: #2c3e50;
+            margin-top: 70px; /* Account for fixed header */
+            position: relative;
+        }
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(250, 250, 250, 0.7); /* Subtle overlay for minimalism */
+        }
+        .hero-content {
+            position: relative;
+            z-index: 1;
+            max-width: 600px;
+            padding: 0 1rem;
+        }
+        .hero-content h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0;
+            animation: fadeInUp 1s ease 0.2s both;
+        }
+        .hero-content p {
+            font-size: 1.1rem;
+            opacity: 0.8;
+            animation: fadeInUp 1s ease 0.4s both;
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Main Content */
+        main {
+            max-width: 1200px;
+            margin: 4rem auto;
+            padding: 0 2rem;
+        }
+        .posts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 3rem;
+            margin-bottom: 4rem;
+        }
+        .post-card {
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid #eee;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            animation: fadeIn 0.8s ease;
+        }
+        .post-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+        .post-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+        .post-content {
+            padding: 2rem;
+        }
+        .post-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.85rem;
+            color: #7f8c8d;
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .post-title {
+            font-size: 1.4rem;
+            margin-bottom: 1rem;
+            line-height: 1.3;
+        }
+        .post-excerpt {
+            color: #5a6c7d;
+            margin-bottom: 1.5rem;
+            font-size: 1rem;
+        }
+        .read-more {
+            background: none;
+            color: #a8b5a2;
+            border: 1px solid #a8b5a2;
+            padding: 0.6rem 1.2rem;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            display: inline-block;
+        }
+        .read-more:hover {
+            background: #a8b5a2;
+            color: white;
+        }
+        .full-content {
+            display: none;
+            margin-top: 1.5rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid #eee;
+            color: #5a6c7d;
+            line-height: 1.7;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Sidebar */
+        .sidebar {
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            border: 1px solid #eee;
+            margin-bottom: 2rem;
+        }
+        .sidebar h3 {
+            margin-bottom: 1rem;
+            font-size: 1.2rem;
+        }
+        .sidebar p, .sidebar ul {
+            color: #5a6c7d;
+            font-size: 0.95rem;
+        }
+        .sidebar ul {
+            list-style: none;
+            padding: 0;
+        }
+        .sidebar li {
+            margin-bottom: 0.5rem;
+        }
+        @media (min-width: 768px) {
+            .main-with-sidebar {
+                display: grid;
+                grid-template-columns: 2fr 1fr;
+                gap: 3rem;
+            }
+            .sidebar {
+                margin-bottom: 0;
+            }
+        }
+
+        /* Footer */
+        footer {
+            background: #2c3e50;
+            color: white;
+            text-align: center;
+            padding: 3rem 2rem;
+            margin-top: 4rem;
+        }
+        footer p {
+            margin-bottom: 1rem;
+            opacity: 0.8;
+        }
+        .social-links {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+        }
+        .social-links a {
+            width: 32px;
+            height: 32px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.3s ease;
+            font-size: 1rem;
+        }
+        .social-links a:hover {
+            background: rgba(255,255,255,0.2);
+        }
+
+        /* Mobile Responsiveness */
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                width: 100%;
+                background: white;
+                flex-direction: column;
+                padding: 1rem;
+                gap: 1rem;
+                box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            }
+            .nav-links.active {
+                display: flex;
+            }
+            .nav-links a {
+                color: #2c3e50;
+                padding: 0.5rem 0;
+            }
+            .hamburger {
+                display: flex;
+            }
+            .hero-content h1 {
+                font-size: 2.2rem;
+            }
+            .posts-grid {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+            }
+            main {
+                padding: 0 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav>
+            <div class="logo">Minimal Blog</div>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="#home">Home</a></li>
+                <li><a href="#posts">Posts</a></li>
+                <li><a href="#about">About</a></li>
+                <li><a href="#contact">Contact</a></li>
+            </ul>
+            <div class="hamburger" id="hamburger">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </nav>
+    </header>
+
+    <section class="hero" id="home">
+        <div class="hero-content">
+            <h1>Quiet Reflections</h1>
+            <p>Simple stories and thoughts in a world of noise. Find clarity here.</p>
+        </div>
+    </section>
+
+    <main id="posts">
+        <div class="main-with-sidebar">
+            <section class="posts-section">
+                <div class="posts-grid">
+                    <!-- Sample Post 1 -->
+                    <article class="post-card">
+                        <img src="travel.jpg" alt="Minimalism Post" class="post-image">
+                        <div class="post-content">
+                            <div class="post-meta">
+                                <span>Thoughts</span>
+                                <span>January 15, 2024</span>
+                            </div>
+                            <h2 class="post-title">Embracing Simplicity</h2>
+                            <p class="post-excerpt">In a cluttered world, less can be profoundly more. Discover how minimalism reshapes daily life.</p>
+                            <button class="read-more" onclick="toggleFullContent(this)">Read More</button>
+                            <div class="full-content">
+                                <p>Minimalism isn't about deprivation—it's about intention. By curating what truly matters, we create space for peace and creativity. Start small: declutter one drawer, one thought at a time.</p>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- Sample Post 2 -->
+                    <article class="post-card">
+                        <img src="tech.jpg" alt="Nature Post" class="post-image">
+                        <div class="post-content">
+                            <div class="post-meta">
+                                <span>Nature</span>
+                                <span>January 12, 2024</span>
+                            </div>
+                            <h2 class="post-title">Whispers of the Forest</h2>
+                            <p class="post-excerpt">A quiet walk reveals lessons in patience and presence.</p>
+                            <button class="read-more" onclick="toggleFullContent(this)">Read More</button>
+                            <div class="full-content">
+                                <p>Forests teach us to slow down. Amid the rustle of leaves and scent of earth, worries fade. Next time you're near green spaces, listen—they have much to say.</p>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- Sample Post 3 -->
+                    <article class="post-card">
+                        <img src="food.jpg" alt="Design Post" class="post-image">
+                        <div class="post-content">
+                            <div class="post-meta">
+                                <span>Design</span>
+                                <span>January 10, 2024</span>
+                            </div>
+                            <h2 class="post-title">The Art of Restraint</h2>
+                            <p class="post-excerpt">Good design thrives on what you leave out, not what you add.</p>
+                            <button class="read-more" onclick="toggleFullContent(this)">Read More</button>
+                            <div class="full-content">
+                                <p>Restraint in design mirrors life: edit ruthlessly, prioritize function, and let beauty emerge naturally. It's a practice that rewards the patient observer.</p>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+            </section>
+
+            <aside class="sidebar" id="about">
+                <h3>About</h3>
+                <p>A space for quiet ideas. Curated with care by someone who values the pause between words.</p>
+                <h3>Recent</h3>
+                <ul>
+                    <li><a href="#">Embracing Simplicity</a></li>
+                    <li><a href="#">Whispers of the Forest</a></li>
+                    <li><a href="#">The Art of Restraint</a></li>
+                </ul>
+            </aside>
+        </div>
+    </main>
+
+    <footer id="contact">
+        <p>&copy; 2024 Minimal Blog. All rights reserved.</p>
+        <div class="social-links">
+            <a href="#" aria-label="Twitter">T</a>
+            <a href="#" aria-label="Instagram">I</a>
+            <a href="#" aria-label="LinkedIn">L</a>
+        </div>
+    </footer>
+
+    <script>
+        // Mobile Menu Toggle
+        const hamburger = document.getElementById('hamburger');
+        const navLinks = document.getElementById('navLinks');
+        hamburger.addEventListener('click', () => {
+            navLinks.classList.toggle('active');
+        });
+
+        // Smooth Scrolling for Nav Links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth'
+                });
+                navLinks.classList.remove('active');
+            });
+        });
+
+        // Toggle Full Content for Posts
+        function toggleFullContent(button) {
+            const fullContent = button.nextElementSibling;
+            if (fullContent.style.display === 'block') {
+                fullContent.style.display = 'none';
+                button.textContent = 'Read More';
+            } else {
+                fullContent.style.display = 'block';
+                button.textContent = 'Read Less';
+            }
+        }
+
+        // Subtle Fade-in on Scroll
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.animationPlayState = 'running';
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.post-card').forEach(card => {
+            observer.observe(card);
+        });
+    </script>
+</body>
+</html>
